@@ -2,14 +2,50 @@ const STORE_KEY = 'quiet-budget-v1';
 const categories = [
   { id: 'home', name: 'Жильё и счета', icon: '⌂', color: '#e8ede7', ink: '#456650' },
   { id: 'food', name: 'Еда', icon: '◉', color: '#f5eadc', ink: '#b67c4b' },
+  { id: 'restaurants', name: 'Кафе и доставка', icon: '🍽️', color: '#f5eadc', ink: '#b67c4b' },
   { id: 'transport', name: 'Транспорт', icon: '↗', color: '#e8eaf2', ink: '#667094' },
-  { id: 'health', name: 'Здоровье', icon: '✳', color: '#f4e5e4', ink: '#ae6c66' },
+  { id: 'health', name: 'Аптеки и медицина', icon: '✳', color: '#f4e5e4', ink: '#ae6c66' },
+  { id: 'communication', name: 'Связь', icon: '▰', color: '#e7eef0', ink: '#5e8188' },
+  { id: 'subscriptions', name: 'Подписки', icon: '◷', color: '#ede8f3', ink: '#827095' },
+  { id: 'education', name: 'Учёба', icon: '📚', color: '#e8eaf2', ink: '#667094' },
+  { id: 'pets', name: 'Питомцы', icon: '🐾', color: '#e7eef0', ink: '#5e8188' },
+  { id: 'shopping', name: 'Покупки', icon: '🛍️', color: '#f5eadc', ink: '#b67c4b' },
   { id: 'debt', name: 'Долги и платежи', icon: '▤', color: '#ede8f3', ink: '#827095' },
+  { id: 'gambling', name: 'Азартные сайты', icon: 'Ⅱ', color: '#f4e5e4', ink: '#ae6c66' },
   { id: 'personal', name: 'Личное', icon: '✧', color: '#e7eef0', ink: '#5e8188' },
   { id: 'other', name: 'Другое', icon: '· · ·', color: '#ecece7', ink: '#797d73' }
 ];
-const incomeCategories = [{ id: 'salary', name: 'Зарплата', icon: '↙', color: '#e8ede7', ink: '#456650' }, { id: 'other-income', name: 'Другое', icon: '＋', color: '#e7eef0', ink: '#5e8188' }];
-const defaults = { entries: [], envelopes: categories.map((category) => ({ ...category })), budgets: Object.fromEntries(categories.map((c) => [c.id, 0])), categoryRules: [], tolerancePercent: 5, plan: '', protectedReason: '', debts: [], incomeSchedules: [], expenseSchedules: [], savingsGoals: [], reminderDays: 3, reminderSent: {}, incomeReminderSent: {}, expenseReminderSent: {}, importedKeys: [] };
+const envelopeIcons = ['🏠', '🧾', '🍽️', '🛒', '🚗', '🚇', '💊', '❤️', '💳', '📚', '🎓', '🎮', '🎁', '✈️', '🐾', '🔧', '🛍️', '💰', '📦', '🎯', '◦'];
+const defaultIncomeCategories = [
+  { id: 'salary', name: 'Зарплата', icon: '↙', color: '#e8ede7', ink: '#456650' },
+  { id: 'scholarship', name: 'Стипендия', icon: '🎓', color: '#e8eaf2', ink: '#667094' },
+  { id: 'side-job', name: 'Подработка', icon: '💼', color: '#f5eadc', ink: '#b67c4b' },
+  { id: 'gift', name: 'Подарок', icon: '🎁', color: '#f4e5e4', ink: '#ae6c66' },
+  { id: 'other-income', name: 'Другое', icon: '＋', color: '#e7eef0', ink: '#5e8188' }
+];
+const merchantRules = [
+  { category: 'gambling', keywords: ['winline', 'win line', 'винлайн', 'caseer', 'кейсер', 'кейсера', 'upgrader', 'апгрейдер', 'skinbro', 'скинбро', 'dinodrop', 'dino drop', 'динодроп', 'case battle', 'casebattle', 'кейс батл', 'кейс баттл', 'fonbet', 'фонбет', 'betboom', 'бетбум', 'pari', 'пари', 'liga stavok', 'лига ставок', 'melbet', 'мелбет', '1xbet', '1хбет', 'csgoroll', 'csgofast', 'hellcase'] },
+  { category: 'food', keywords: ['пятерочка', 'pyaterochka', 'магнит', 'magnit', 'дикси', 'dixy', 'перекресток', 'perekrestok', 'лента', 'lenta', 'ашан', 'auchan', 'вкусвилл', 'vkusvill', 'окей', 'окей маркет', 'spar', 'спар', 'metro cash', 'чижик', 'ярче', 'глобус', 'globus', 'монетка', 'победа', 'жизньмарт', 'семишагофф', 'красное белое', 'fix price', 'фикс прайс'] },
+  { category: 'restaurants', keywords: ['яндекс еда', 'yandex eats', 'самокат', 'купер', 'купер доставка', 'sbermarket', 'delivery club', 'деливери', 'вкусно и точка', 'ростикс', 'kfc', 'бургер кинг', 'burger king', 'dodo', 'додо пицца', 'теремок', 'кофемания', 'вкусно точка', 'ресторан', 'кафе', 'пиццерия', 'столовая'] },
+  { category: 'health', keywords: ['аптека ру', 'аптека.ру', 'здравсити', 'ригла', 'горздрав', '36 6', '36,6', 'аптечный пункт', 'аптека', 'фармация', 'инвитро', 'invitro', 'гемотест', 'gemotest', 'helix', 'хеликс', 'cmd лаборатория', 'клиника', 'медцентр', 'медицинский центр', 'стоматология', 'медицинские услуги'] },
+  { category: 'transport', keywords: ['яндекс такси', 'яндекс go', 'yandex go', 'uber', 'ситимобил', 'максим такси', 'такси максим', 'такси', 'мосметро', 'метро москва', 'мосгортранс', 'тройка', 'аэроэкспресс', 'ржд', 'rzd', 'парковка', 'оплата проезда', 'автобус', 'каршеринг', 'делимобиль', 'ситидрайв', 'лукойл', 'lukoil', 'газпромнефть', 'gazpromneft', 'роснефть', 'rosneft', 'татнефть', 'заправка', 'топливо'] },
+  { category: 'communication', keywords: ['ростелеком', 'мтс', 'mts', 'билайн', 'beeline', 'мегафон', 'megafon', 'tele2', 't2 mobile', 'yota', 'йота', 'мобильная связь', 'интернет провайдер'] },
+  { category: 'subscriptions', keywords: ['яндекс плюс', 'кинопоиск', 'okko', 'окко', 'ivi', 'иви', 'vk музыка', 'vk music', 'spotify', 'apple.com/bill', 'icloud', 'google play', 'youtube premium', 'netflix', 'boosty', 'discord nitro', 'подписка'] },
+  { category: 'education', keywords: ['skillbox', 'синергия', 'skyeng', 'скайэнг', 'онлайн школа', 'образовательные услуги', 'обучение', 'учебник', 'курсы'] },
+  { category: 'pets', keywords: ['четыре лапы', '4 лапы', 'petshop', 'зоозавр', 'зоомагазин', 'ветклиника', 'ветеринар', 'ветаптека'] },
+  { category: 'shopping', keywords: ['wildberries', 'вайлдберриз', 'вб', 'ozon', 'озон', 'яндекс маркет', 'yandex market', 'market.yandex', 'aliexpress', 'алиэкспресс', 'lamoda', 'ламода', 'dns', 'днс', 'м видео', 'мвидео', 'леруа мерлен', 'leroy merlin', 'петрович', 'детский мир', 'кари', 'kari'] },
+  { category: 'debt', keywords: ['погашение кредита', 'платеж по кредиту', 'платеж по кредитной карте', 'погашение задолженности', 'оплата займа', 'кредитный платеж'] },
+  { category: 'home', keywords: ['жкх', 'коммунальные услуги', 'водоканал', 'электросбыт', 'электроэнергия', 'газоснабжение', 'капремонт', 'управляющая компания', 'домофон'] }
+];
+const merchantDisplayNames = [
+  ['WinLine', ['winline', 'win line', 'винлайн']], ['Caseer', ['caseer', 'кейсер', 'кейсера']], ['Upgrader', ['upgrader', 'апгрейдер']], ['Skinbro', ['skinbro', 'скинбро']], ['DinoDrop', ['dinodrop', 'dino drop', 'динодроп']], ['Кейс Батл', ['case battle', 'casebattle', 'кейс батл', 'кейс баттл']],
+  ['Фонбет', ['fonbet', 'фонбет']], ['BetBoom', ['betboom', 'бетбум']], ['Пари', ['pari', 'пари']], ['Лига Ставок', ['liga stavok', 'лига ставок']], ['Melbet', ['melbet', 'мелбет']], ['1xBet', ['1xbet', '1хбет']], ['CSGORoll', ['csgoroll']], ['CSGOFAST', ['csgofast']], ['Hellcase', ['hellcase']],
+  ['Пятёрочка', ['пятерочка', 'pyaterochka']], ['Магнит', ['магнит', 'magnit']], ['Дикси', ['дикси', 'dixy']], ['Перекрёсток', ['перекресток', 'perekrestok']], ['Лента', ['лента', 'lenta']], ['Ашан', ['ашан', 'auchan']], ['ВкусВилл', ['вкусвилл', 'vkusvill']], ['Окей', ['окей', 'okay']], ['Spar', ['spar', 'спар']], ['Чижик', ['чижик']], ['Ярче', ['ярче']], ['Глобус', ['глобус', 'globus']], ['Монетка', ['монетка']], ['Победа', ['победа']],
+  ['Яндекс Еда', ['яндекс еда', 'yandex eats']], ['Самокат', ['самокат']], ['Купер', ['купер']], ['Вкусно — и точка', ['вкусно и точка', 'вкусно точка']], ['Ростикс', ['ростикс']], ['KFC', ['kfc']], ['Бургер Кинг', ['бургер кинг', 'burger king']], ['Додо Пицца', ['dodo', 'додо пицца']], ['Теремок', ['теремок']],
+  ['Аптека.ру', ['аптека ру', 'аптека.ру']], ['Ригла', ['ригла']], ['Горздрав', ['горздрав']], ['Здравсити', ['здравсити']], ['Инвитро', ['инвитро', 'invitro']], ['Гемотест', ['гемотест', 'gemotest']], ['Хеликс', ['хеликс', 'helix']], ['Яндекс Такси', ['яндекс такси', 'яндекс go', 'yandex go']], ['РЖД', ['ржд', 'rzd']], ['Лукойл', ['лукойл', 'lukoil']], ['Газпромнефть', ['газпромнефть', 'gazpromneft']], ['Роснефть', ['роснефть', 'rosneft']],
+  ['Wildberries', ['wildberries', 'вайлдберриз']], ['Ozon', ['ozon', 'озон']], ['Яндекс Маркет', ['яндекс маркет', 'yandex market']], ['DNS', ['dns', 'днс']], ['М.Видео', ['м видео', 'мвидео']], ['Яндекс Плюс', ['яндекс плюс']], ['Кинопоиск', ['кинопоиск']], ['Ростелеком', ['ростелеком']], ['МТС', ['мтс', 'mts']], ['Билайн', ['билайн', 'beeline']], ['МегаФон', ['мегафон', 'megafon']], ['Четыре лапы', ['четыре лапы', '4 лапы']]
+];
+const defaults = { entries: [], envelopes: categories.map((category) => ({ ...category })), budgets: Object.fromEntries(categories.map((c) => [c.id, 0])), incomeCategories: defaultIncomeCategories.map((category) => ({ ...category })), categoryRules: [], tolerancePercent: 5, plan: '', protectedReason: '', debts: [], incomeSchedules: [], expenseSchedules: [], savingsGoals: [], reminderDays: 3, reminderSent: {}, incomeReminderSent: {}, expenseReminderSent: {}, importedKeys: [] };
 let state = loadState();
 let entryKind = 'expense';
 let showAllEntries = false;
@@ -22,6 +58,7 @@ let cloudUser = null;
 let cloudSnapshotAt = null;
 let cloudDirty = false;
 let cloudTimer = null;
+if (migrateImportedStatementEntries()) persist();
 
 const $ = (selector) => document.querySelector(selector);
 const dialog = (id) => document.getElementById(id);
@@ -29,11 +66,17 @@ const rubles = (amount) => new Intl.NumberFormat('ru-RU', { style: 'currency', c
 const monthKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 function applyTheme() { const dark = state.theme === 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; $('#theme-color-meta').content = dark ? '#151215' : '#fffdfd'; }
 
+function mergeDefaultEnvelopes(savedEnvelopes) {
+  const result = Array.isArray(savedEnvelopes) && savedEnvelopes.length ? savedEnvelopes.map((item) => ({ ...item })) : categories.map((item) => ({ ...item }));
+  const ids = new Set(result.map((item) => item.id)); const missing = categories.filter((item) => !ids.has(item.id)).map((item) => ({ ...item }));
+  if (missing.length) { const insertAt = Math.max(0, result.findIndex((item) => item.id === 'personal' || item.id === 'other')); result.splice(insertAt, 0, ...missing); }
+  return result;
+}
 function loadState() {
   try {
     const saved = window.BudgetStorage.load(STORE_KEY);
     if (!saved || typeof saved !== 'object') return structuredClone(defaults);
-    return { ...structuredClone(defaults), ...saved, envelopes: Array.isArray(saved.envelopes) && saved.envelopes.length ? saved.envelopes : categories.map((category) => ({ ...category })), budgets: { ...defaults.budgets, ...(saved.budgets || {}) }, categoryRules: Array.isArray(saved.categoryRules) ? saved.categoryRules : [], entries: Array.isArray(saved.entries) ? saved.entries : [], debts: Array.isArray(saved.debts) ? saved.debts : [], incomeSchedules: Array.isArray(saved.incomeSchedules) ? saved.incomeSchedules : [], expenseSchedules: Array.isArray(saved.expenseSchedules) ? saved.expenseSchedules : [], savingsGoals: Array.isArray(saved.savingsGoals) ? saved.savingsGoals : [], importedKeys: Array.isArray(saved.importedKeys) ? saved.importedKeys : [], reminderSent: saved.reminderSent || {}, incomeReminderSent: saved.incomeReminderSent || {}, expenseReminderSent: saved.expenseReminderSent || {} };
+    return { ...structuredClone(defaults), ...saved, envelopes: mergeDefaultEnvelopes(saved.envelopes), incomeCategories: Array.isArray(saved.incomeCategories) && saved.incomeCategories.length ? saved.incomeCategories : defaultIncomeCategories.map((category) => ({ ...category })), budgets: { ...defaults.budgets, ...(saved.budgets || {}) }, categoryRules: Array.isArray(saved.categoryRules) ? saved.categoryRules : [], entries: Array.isArray(saved.entries) ? saved.entries : [], debts: Array.isArray(saved.debts) ? saved.debts : [], incomeSchedules: Array.isArray(saved.incomeSchedules) ? saved.incomeSchedules : [], expenseSchedules: Array.isArray(saved.expenseSchedules) ? saved.expenseSchedules : [], savingsGoals: Array.isArray(saved.savingsGoals) ? saved.savingsGoals : [], importedKeys: Array.isArray(saved.importedKeys) ? saved.importedKeys : [], reminderSent: saved.reminderSent || {}, incomeReminderSent: saved.incomeReminderSent || {}, expenseReminderSent: saved.expenseReminderSent || {} };
   } catch { return structuredClone(defaults); }
 }
 function persist() {
@@ -48,7 +91,8 @@ function readAppwriteConfig() {
 function cloudReady() { return window.CloudSync.isConfigured(); }
 function cloudStatus(message) { $('#account-status').textContent = message; }
 function hasLocalData() {
-  return state.entries.length > 0 || state.debts.length > 0 || state.incomeSchedules.length > 0 || state.expenseSchedules.length > 0 || state.savingsGoals.length > 0 || state.categoryRules.length > 0 || state.plan || state.protectedReason || Object.values(state.budgets).some(Boolean);
+  const customizedCategories = JSON.stringify(state.envelopes) !== JSON.stringify(defaults.envelopes) || JSON.stringify(state.incomeCategories) !== JSON.stringify(defaults.incomeCategories);
+  return state.entries.length > 0 || state.debts.length > 0 || state.incomeSchedules.length > 0 || state.expenseSchedules.length > 0 || state.savingsGoals.length > 0 || state.categoryRules.length > 0 || state.plan || state.protectedReason || customizedCategories || Object.values(state.budgets).some(Boolean);
 }
 function showCloudAccount() {
   const config = readAppwriteConfig(); window.CloudSync.configure(config);
@@ -62,7 +106,7 @@ function showCloudAccount() {
 }
 function applyCloudState(snapshot) {
   if (!snapshot || typeof snapshot !== 'object' || !Array.isArray(snapshot.entries)) throw new Error('В облаке сохранены данные неизвестного формата.');
-  state = { ...structuredClone(defaults), ...snapshot, envelopes: Array.isArray(snapshot.envelopes) ? snapshot.envelopes : structuredClone(defaults.envelopes), budgets: { ...defaults.budgets, ...(snapshot.budgets || {}) } };
+  state = { ...structuredClone(defaults), ...snapshot, envelopes: mergeDefaultEnvelopes(snapshot.envelopes), incomeCategories: Array.isArray(snapshot.incomeCategories) && snapshot.incomeCategories.length ? snapshot.incomeCategories : structuredClone(defaults.incomeCategories), budgets: { ...defaults.budgets, ...(snapshot.budgets || {}) } };
   window.BudgetStorage.save(STORE_KEY, state); render();
 }
 async function pullCloudState(row = null) {
@@ -143,14 +187,55 @@ function currentWeek() {
   return current;
 }
 function expenseCategories() { return state.envelopes; }
-function categoryFor(id, kind = 'expense') { const pool = kind === 'income' ? incomeCategories : expenseCategories(); return pool.find((item) => item.id === id) || expenseCategories().find((item) => item.id === 'other') || expenseCategories()[0] || categories.at(-1); }
+function categoryFor(id, kind = 'expense') { const pool = kind === 'income' ? state.incomeCategories : expenseCategories(); return pool.find((item) => item.id === id) || (kind === 'income' ? state.incomeCategories.find((item) => item.id === 'other-income') : expenseCategories().find((item) => item.id === 'other')) || pool[0] || categories.at(-1); }
 function normalizedRuleText(value) { return String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim(); }
+function containsMerchantPhrase(text, phrase) { const haystack = ` ${normalizedRuleText(text)} `; const needle = ` ${normalizedRuleText(phrase)} `; return haystack.includes(needle); }
 function matchCategoryRule(description) {
   const text = normalizedRuleText(description);
-  return [...state.categoryRules].sort((a, b) => normalizedRuleText(b.keyword).length - normalizedRuleText(a.keyword).length).find((rule) => {
+  const personalRule = [...state.categoryRules].sort((a, b) => normalizedRuleText(b.keyword).length - normalizedRuleText(a.keyword).length).find((rule) => {
     const keyword = normalizedRuleText(rule.keyword);
     return keyword.length >= 3 && text.includes(keyword) && expenseCategories().some((category) => category.id === rule.category);
-  }) || null;
+  });
+  if (personalRule) return personalRule;
+  for (const group of merchantRules) {
+    if (!expenseCategories().some((category) => category.id === group.category)) continue;
+    const keyword = [...group.keywords].sort((a, b) => normalizedRuleText(b).length - normalizedRuleText(a).length).find((item) => normalizedRuleText(item).length >= 3 && containsMerchantPhrase(text, item));
+    if (keyword) return { id: `merchant-${group.category}`, category: group.category, keyword, builtIn: true };
+  }
+  return null;
+}
+function migrateImportedStatementEntries() {
+  let changed = false;
+  for (const entry of state.entries) {
+    if (!entry.imported || entry.kind !== 'expense' || entry.category !== 'other') continue;
+    const rule = matchCategoryRule(entry.note);
+    if (!rule) continue;
+    entry.category = rule.category; entry.categoryRuleId = rule.id; changed = true;
+  }
+  return changed;
+}
+function matchIncomeCategory(description) {
+  const text = normalizedRuleText(description);
+  const byName = state.incomeCategories.find((category) => category.id !== 'other-income' && normalizedRuleText(category.name).length >= 3 && containsMerchantPhrase(text, category.name));
+  if (byName) return byName;
+  const aliases = { salary: ['заработная плата', 'зарплата', 'зарплаты', 'salary', 'payroll'], scholarship: ['стипендия', 'стипендии', 'scholarship', 'stipend'], 'side-job': ['подработка', 'подработку', 'фриланс', 'freelance', 'самозанятый', 'вознаграждение'], gift: ['подарок', 'подарка', 'gift'] };
+  return state.incomeCategories.find((category) => (aliases[category.id] || []).some((keyword) => containsMerchantPhrase(text, keyword))) || null;
+}
+function cleanStatementDescription(value) {
+  const original = String(value || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!original) return '';
+  const normalized = normalizedRuleText(original);
+  const known = merchantDisplayNames.flatMap(([label, aliases]) => aliases.map((alias) => ({ label, alias }))).sort((a, b) => normalizedRuleText(b.alias).length - normalizedRuleText(a.alias).length).find((item) => containsMerchantPhrase(normalized, item.alias));
+  if (known) return known.label;
+  const firstPart = original.split(/\s*(?:[;|\n]+|\/\/\s*)\s*/).map((part) => part.trim()).find(Boolean) || original;
+  const cleaned = firstPart
+    .replace(/^(?:(?:покупка|оплата(?: по карте)?|списание(?: по карте)?|операция(?: по карте)?|перевод|card purchase|purchase|payment|pos purchase)\s*[:#№—-]?\s*)+/i, '')
+    .replace(/\b(?:mcc|мсс|rrn|arn|auth|authorization|код авторизации|номер операции|reference|ref)\s*[:#№—-]?\s*[\p{L}\d*-]{3,}/giu, ' ')
+    .replace(/\b(?:карта|card)\s*[хx*•-]*\s*\d{4,}\b/giu, ' ')
+    .replace(/\b\d{8,}\b/g, ' ')
+    .replace(/\b(?:ru|rus|russia|moscow|москва)\b/gi, ' ')
+    .replace(/\s+/g, ' ').replace(/^[\s,;|:/—-]+|[\s,;|:/—-]+$/g, '').trim();
+  return cleaned.length > 64 ? `${cleaned.slice(0, 61).trim()}…` : cleaned;
 }
 function iconStyle(category) { return `background:${category.color};color:${category.ink}`; }
 function render() {
@@ -161,6 +246,10 @@ function render() {
   $('#balance-value').textContent = rubles(balance);
   $('#income-total').textContent = rubles(totals.income);
   $('#expense-total').textContent = rubles(totals.expense);
+  const gamblingEntries = monthEntries().filter((entry) => entry.kind === 'expense' && entry.category === 'gambling' && !entry.ignored);
+  $('#gambling-total').textContent = rubles(gamblingEntries.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0));
+  const gamblingCount = gamblingEntries.length; const gamblingNoun = gamblingCount % 10 === 1 && gamblingCount % 100 !== 11 ? 'операция' : gamblingCount % 10 >= 2 && gamblingCount % 10 <= 4 && (gamblingCount % 100 < 12 || gamblingCount % 100 > 14) ? 'операции' : 'операций';
+  $('#gambling-count').textContent = gamblingCount ? `${gamblingCount} ${gamblingNoun}` : 'Пока нет операций';
   const progress = totals.income > 0 ? Math.min(100, Math.max(0, totals.expense / totals.income * 100)) : 0;
   $('#balance-progress').style.width = `${progress}%`;
   renderWeekly();
@@ -187,7 +276,7 @@ function renderEnvelopes() {
     card.className = 'envelope';
     const top = document.createElement('div'); top.className = 'envelope-top';
     const name = document.createElement('div'); name.className = 'envelope-name';
-    const icon = document.createElement('span'); icon.className = 'envelope-icon'; icon.setAttribute('style', iconStyle(category)); icon.textContent = category.icon;
+    const icon = document.createElement('span'); icon.className = 'envelope-icon'; icon.setAttribute('style', iconStyle(category)); icon.textContent = category.icon || '◦';
     const label = document.createElement('span'); label.textContent = category.name;
     name.append(icon, label); top.append(name);
     const overBy = Math.max(0, spent - limit);
@@ -212,7 +301,7 @@ function renderTransactions() {
     empty.textContent = 'Здесь появятся записи. Начни с дохода или первой покупки.'; holder.append(empty); return;
   }
   for (const entry of visible) {
-    const transactionKind = entry.kind === 'saving' || entry.kind === 'withdrawal' ? 'other-income' : entry.kind;
+    const transactionKind = entry.kind === 'income' || entry.kind === 'saving' || entry.kind === 'withdrawal' ? 'income' : 'expense';
     const category = categoryFor(entry.category, transactionKind);
     const row = document.createElement('div'); row.className = 'transaction-row';
     const icon = document.createElement('span'); icon.className = 'transaction-icon'; icon.setAttribute('style', iconStyle(category)); icon.textContent = category.icon;
@@ -258,10 +347,11 @@ function renderWeekly() {
 function renderIncomeSchedules() {
   const holder = $('#income-schedule-list'); holder.replaceChildren();
   const schedules = [...state.incomeSchedules].sort((a, b) => a.nextDate.localeCompare(b.nextDate));
-  if (!schedules.length) { const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'Добавь стипендию, зарплату или другое регулярное поступление.'; holder.append(empty); return; }
+  if (!schedules.length) { const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'Добавь стипендию, зарплату, подработку или другое регулярное поступление.'; holder.append(empty); return; }
   for (const schedule of schedules) {
     const card = document.createElement('article'); card.className = 'income-card';
-    const icon = document.createElement('span'); icon.className = 'income-card-icon'; icon.textContent = schedule.frequency === 'weekly' ? '↻' : '◷';
+    const category = categoryFor(schedule.category, 'income');
+    const icon = document.createElement('span'); icon.className = 'income-card-icon'; icon.setAttribute('style', iconStyle(category)); icon.textContent = category.icon || '＋';
     const info = document.createElement('div'); info.className = 'income-card-info'; const title = document.createElement('b'); title.textContent = schedule.name;
     const days = daysUntil(schedule.nextDate);
     const timing = document.createElement('small'); timing.textContent = days < 0 ? `Ожидалось ${Math.abs(days)} дн. назад · ${formatDate(schedule.nextDate)}` : days === 0 ? `Ожидается сегодня · ${formatDate(schedule.nextDate)}` : `Через ${days} дн. · ${formatDate(schedule.nextDate)}`;
@@ -280,7 +370,8 @@ function renderExpenseSchedules() {
   if (!schedules.length) { const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'Добавь связь, проездной или другой повторяющийся платёж.'; holder.append(empty); return; }
   for (const schedule of schedules) {
     const card = document.createElement('article'); card.className = 'income-card';
-    const top = document.createElement('div'); top.className = 'income-card-top'; const icon = document.createElement('span'); icon.className = 'income-card-icon'; icon.textContent = '↻';
+    const category = categoryFor(schedule.category, 'expense');
+    const top = document.createElement('div'); top.className = 'income-card-top'; const icon = document.createElement('span'); icon.className = 'income-card-icon'; icon.setAttribute('style', iconStyle(category)); icon.textContent = category.icon || '◦';
     const info = document.createElement('div'); info.className = 'income-card-info'; const title = document.createElement('b'); title.textContent = schedule.name;
     const days = daysUntil(schedule.nextDate); const timing = document.createElement('small'); timing.textContent = days < 0 ? `Просрочено на ${Math.abs(days)} дн. · ${formatDate(schedule.nextDate)}` : days === 0 ? `Оплатить сегодня · ${formatDate(schedule.nextDate)}` : `Через ${days} дн. · ${formatDate(schedule.nextDate)}`;
     info.append(title, timing); const amount = document.createElement('strong'); amount.className = 'income-card-amount'; amount.style.color = '#bb704d'; amount.textContent = rubles(schedule.amount); top.append(icon, info, amount);
@@ -385,8 +476,8 @@ function openDebtEditor(debt) {
 function openEditEntry(id) {
   const entry = state.entries.find((item) => item.id === id); if (!entry) return;
   const select = $('#edit-category'); select.replaceChildren();
-  const options = entry.kind === 'income' ? incomeCategories : expenseCategories();
-  for (const category of options) { const option = document.createElement('option'); option.value = category.id; option.textContent = category.name; select.append(option); }
+  const options = entry.kind === 'income' ? state.incomeCategories : expenseCategories();
+  for (const category of options) { const option = document.createElement('option'); option.value = category.id; option.textContent = `${category.icon || '◦'}  ${category.name}`; select.append(option); }
   const existingRule = entry.kind === 'expense' ? matchCategoryRule(entry.note) : null;
   $('#edit-entry-id').value = entry.id; $('#edit-rule-id').value = existingRule?.id || ''; select.value = entry.category; $('#edit-note').value = entry.note || ''; $('#edit-entry-ignored').checked = Boolean(entry.ignored);
   $('#remember-category-rule').checked = Boolean(existingRule); $('#rule-keyword').value = existingRule?.keyword || ''; toggleRuleKeyword();
@@ -398,7 +489,7 @@ function toggleRuleKeyword() {
 }
 function renderCategoryRules() {
   const holder = $('#category-rules-list'); holder.replaceChildren();
-  if (!state.categoryRules.length) { const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'Пока нет правил. Создай первое, изменив категорию у операции из выписки.'; holder.append(empty); return; }
+  if (!state.categoryRules.length) { const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'Известные магазины, аптеки, сервисы и азартные сайты уже распознаются автоматически. Создай личное правило, изменив категорию операции из выписки.'; holder.append(empty); return; }
   for (const rule of state.categoryRules) {
     const row = document.createElement('div'); row.className = 'category-rule-row';
     const description = document.createElement('span'); description.textContent = `«${rule.keyword}» → ${categoryFor(rule.category).name}`;
@@ -549,7 +640,8 @@ function statementCandidates() {
   for (let rowIndex = 0; rowIndex < parsedStatement.data.length; rowIndex += 1) {
     const row = parsedStatement.data[rowIndex];
     const date = parseStatementDate(row[dateIndex]); if (!date) continue;
-    const note = descriptionIndex >= 0 ? (row[descriptionIndex] || '') : '';
+    const rawNote = descriptionIndex >= 0 ? (row[descriptionIndex] || '') : '';
+    const note = cleanStatementDescription(rawNote);
     let kind; let amount;
     if (separated) {
       const debit = debitIndex >= 0 ? parseAmount(row[debitIndex]) : NaN;
@@ -567,10 +659,11 @@ function statementCandidates() {
       if (indicatesIncome && signedAmount > 0) kind = 'income';
       amount = Math.abs(signedAmount);
     }
-    const rule = kind === 'expense' ? matchCategoryRule(note) : null;
-    const category = rule?.category || (kind === 'income' ? 'other-income' : 'other');
-    const fingerprint = `${date.slice(0, 16)}|${kind}|${amount.toFixed(2)}|${note.trim().toLocaleLowerCase('ru-RU')}|${rowIndex}`;
-    result.push({ kind, amount: Math.round(amount * 100) / 100, date, note: note.slice(0, 120), category, ruleId: rule?.id || '', fingerprint });
+    const rule = kind === 'expense' ? matchCategoryRule(rawNote) : null;
+    const incomeCategory = kind === 'income' ? matchIncomeCategory(rawNote) : null;
+    const category = rule?.category || incomeCategory?.id || (kind === 'income' ? 'other-income' : 'other');
+    const fingerprint = `${date.slice(0, 16)}|${kind}|${amount.toFixed(2)}|${rawNote.trim().toLocaleLowerCase('ru-RU')}|${rowIndex}`;
+    result.push({ kind, amount: Math.round(amount * 100) / 100, date, note: note.slice(0, 120), category, ruleId: rule?.id || (incomeCategory ? `income-${incomeCategory.id}` : ''), fingerprint });
   }
   return result;
 }
@@ -593,28 +686,100 @@ function updateImportPreview() {
 function beginStatementImport() { parsedStatement = null; $('#statement-file').value = ''; $('#import-mapping').classList.add('hidden'); $('#confirm-import').disabled = true; dialog('import-dialog').showModal(); }
 function fillCategorySelect() {
   const select = $('#category'); select.replaceChildren();
-  const options = entryKind === 'income' ? incomeCategories : expenseCategories();
+  const options = entryKind === 'income' ? state.incomeCategories : expenseCategories();
   for (const category of options) { const option = document.createElement('option'); option.value = category.id; option.textContent = `${category.icon}  ${category.name}`; select.append(option); }
   $('#entry-title').textContent = entryKind === 'income' ? 'Добавить доход' : 'Добавить расход';
+  $('#entry-category-label').textContent = entryKind === 'income' ? 'Тип дохода' : 'Конверт расхода';
+  $('#manage-income-categories-entry').classList.toggle('hidden', entryKind !== 'income');
   document.querySelectorAll('.segment').forEach((button) => button.classList.toggle('active', button.dataset.kind === entryKind));
 }
 function openEntry(kind = 'expense') { entryKind = kind; fillCategorySelect(); $('#amount').value = ''; $('#note').value = ''; $('#week-start').checked = true; $('#week-start-choice').classList.toggle('hidden', kind !== 'income'); dialog('entry-dialog').showModal(); setTimeout(() => $('#amount').focus(), 50); }
+function fillIncomeScheduleCategory(preferred = '') {
+  const select = $('#income-schedule-category'); const selected = preferred || select.value;
+  select.replaceChildren();
+  for (const category of state.incomeCategories) { const option = document.createElement('option'); option.value = category.id; option.textContent = `${category.icon}  ${category.name}`; select.append(option); }
+  select.value = state.incomeCategories.some((category) => category.id === selected) ? selected : 'other-income';
+}
+function openIncomeCategoryManager() {
+  const holder = $('#income-category-fields'); holder.replaceChildren();
+  state.incomeCategories.forEach(addIncomeCategoryEditorRow); updateIncomeCategoryMoveButtons();
+  dialog('income-category-dialog').showModal();
+}
+function addIncomeCategoryEditorRow(category) {
+  const row = document.createElement('div'); row.className = 'budget-field income-type-row'; row.dataset.incomeCategoryRow = category.id; row.dataset.icon = category.icon || '＋'; row.dataset.color = category.color || '#e7eef0'; row.dataset.ink = category.ink || '#5e8188';
+  const icon = document.createElement('button'); icon.type = 'button'; icon.className = 'envelope-icon envelope-icon-picker-toggle'; icon.setAttribute('style', iconStyle(category)); icon.textContent = row.dataset.icon; icon.setAttribute('aria-label', `Выбрать значок для типа ${category.name}`); icon.setAttribute('aria-expanded', 'false');
+  const name = document.createElement('input'); name.type = 'text'; name.required = true; name.maxLength = 40; name.value = category.name; name.className = 'income-type-name-input'; name.placeholder = 'Например, подработка'; name.setAttribute('aria-label', 'Название типа дохода');
+  name.addEventListener('input', () => icon.setAttribute('aria-label', `Выбрать значок для типа ${name.value || 'дохода'}`));
+  const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'budget-remove'; remove.textContent = '×'; remove.setAttribute('aria-label', `Удалить тип ${category.name}`);
+  if (category.id === 'other-income') { remove.disabled = true; remove.title = 'Тип «Другое» нужен как запасной вариант'; }
+  const picker = document.createElement('div'); picker.className = 'envelope-icon-picker hidden'; picker.setAttribute('role', 'group'); picker.setAttribute('aria-label', `Значок типа ${category.name}`);
+  for (const symbol of envelopeIcons) {
+    const choice = document.createElement('button'); choice.type = 'button'; choice.className = 'envelope-icon-choice'; choice.textContent = symbol; choice.setAttribute('aria-label', `Значок ${symbol}`); choice.setAttribute('aria-pressed', String(symbol === row.dataset.icon));
+    choice.addEventListener('click', () => { row.dataset.icon = symbol; icon.textContent = symbol; picker.classList.add('hidden'); icon.setAttribute('aria-expanded', 'false'); picker.querySelectorAll('.envelope-icon-choice').forEach((button) => button.setAttribute('aria-pressed', String(button === choice))); }); picker.append(choice);
+  }
+  icon.addEventListener('click', () => { const opening = picker.classList.contains('hidden'); $('#income-category-fields').querySelectorAll('.envelope-icon-picker').forEach((menu) => menu.classList.add('hidden')); $('#income-category-fields').querySelectorAll('.envelope-icon-picker-toggle').forEach((button) => button.setAttribute('aria-expanded', 'false')); picker.classList.toggle('hidden', !opening); icon.setAttribute('aria-expanded', String(opening)); });
+  const order = document.createElement('div'); order.className = 'envelope-order-controls'; const label = document.createElement('span'); label.textContent = 'Порядок';
+  const up = document.createElement('button'); up.type = 'button'; up.className = 'envelope-move-button'; up.textContent = '↑'; up.title = 'Переместить выше'; up.setAttribute('aria-label', `Переместить тип ${category.name} выше`); up.addEventListener('click', () => moveIncomeCategoryRow(row, -1));
+  const down = document.createElement('button'); down.type = 'button'; down.className = 'envelope-move-button'; down.textContent = '↓'; down.title = 'Переместить ниже'; down.setAttribute('aria-label', `Переместить тип ${category.name} ниже`); down.addEventListener('click', () => moveIncomeCategoryRow(row, 1)); order.append(label, up, down);
+  remove.addEventListener('click', () => { row.remove(); updateIncomeCategoryMoveButtons(); });
+  row.append(icon, name, remove, order, picker); $('#income-category-fields').append(row); updateIncomeCategoryMoveButtons();
+}
+function updateIncomeCategoryMoveButtons() {
+  const rows = [...$('#income-category-fields').querySelectorAll('.income-type-row')];
+  rows.forEach((row, index) => { const [up, down] = row.querySelectorAll('.envelope-move-button'); up.disabled = index === 0; down.disabled = index === rows.length - 1; });
+}
+function moveIncomeCategoryRow(row, offset) {
+  const rows = [...$('#income-category-fields').querySelectorAll('.income-type-row')]; const index = rows.indexOf(row); const target = rows[index + offset];
+  if (!target) return;
+  if (offset < 0) target.before(row); else target.after(row);
+  updateIncomeCategoryMoveButtons();
+}
+function addIncomeCategory() {
+  const palette = [{ color: '#f5eadc', ink: '#b67c4b' }, { color: '#e8eaf2', ink: '#667094' }, { color: '#f4e5e4', ink: '#ae6c66' }, { color: '#e7eef0', ink: '#5e8188' }];
+  const color = palette[$('#income-category-fields').children.length % palette.length];
+  addIncomeCategoryEditorRow({ id: `income-${crypto.randomUUID()}`, name: '', icon: '💸', ...color });
+  $('#income-category-fields .income-type-row:last-child .income-type-name-input').focus();
+}
 function openBudget() {
   const holder = $('#budget-fields'); holder.replaceChildren();
   for (const category of expenseCategories()) addBudgetEditorRow(category);
+  updateBudgetMoveButtons();
   $('#tolerance-input').value = Number(state.tolerancePercent) || 0;
   dialog('budget-dialog').showModal();
 }
 function addBudgetEditorRow(category) {
   const row = document.createElement('div'); row.className = 'budget-field budget-editor-row'; row.dataset.envelopeRow = category.id;
   row.dataset.color = category.color; row.dataset.ink = category.ink;
-  const icon = document.createElement('span'); icon.className = 'envelope-icon'; icon.setAttribute('style', iconStyle(category)); icon.textContent = category.icon || '◦';
+  row.dataset.icon = category.icon || '◦';
+  const icon = document.createElement('button'); icon.type = 'button'; icon.className = 'envelope-icon envelope-icon-picker-toggle'; icon.setAttribute('style', iconStyle(category)); icon.textContent = row.dataset.icon; icon.setAttribute('aria-label', `Выбрать значок для конверта ${category.name}`); icon.setAttribute('aria-expanded', 'false');
   const name = document.createElement('input'); name.type = 'text'; name.required = true; name.maxLength = 40; name.value = category.name; name.className = 'envelope-name-input'; name.placeholder = 'Название'; name.setAttribute('aria-label', 'Название конверта');
   const limit = document.createElement('input'); limit.type = 'number'; limit.min = '0'; limit.step = '100'; limit.inputMode = 'numeric'; limit.value = state.budgets[category.id] || ''; limit.placeholder = '₽ / мес.'; limit.dataset.category = category.id; limit.className = 'envelope-limit-input'; limit.setAttribute('aria-label', `Лимит для ${category.name}`);
   const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'budget-remove'; remove.textContent = '×'; remove.setAttribute('aria-label', `Удалить конверт ${category.name}`);
-  if (category.id === 'other') { remove.disabled = true; remove.title = 'Конверт «Другое» нужен как место для неклассифицированных операций'; }
-  remove.addEventListener('click', () => row.remove());
-  row.append(icon, name, limit, remove); $('#budget-fields').append(row);
+  const picker = document.createElement('div'); picker.className = 'envelope-icon-picker hidden'; picker.setAttribute('role', 'group'); picker.setAttribute('aria-label', `Значок конверта ${category.name}`);
+  for (const symbol of envelopeIcons) {
+    const choice = document.createElement('button'); choice.type = 'button'; choice.className = 'envelope-icon-choice'; choice.textContent = symbol; choice.setAttribute('aria-label', `Значок ${symbol}`); choice.setAttribute('aria-pressed', String(symbol === row.dataset.icon));
+    choice.addEventListener('click', () => { row.dataset.icon = symbol; icon.textContent = symbol; icon.setAttribute('aria-label', `Выбрать значок для конверта ${name.value || 'без названия'}`); picker.classList.add('hidden'); icon.setAttribute('aria-expanded', 'false'); picker.querySelectorAll('.envelope-icon-choice').forEach((button) => button.setAttribute('aria-pressed', String(button === choice))); });
+    picker.append(choice);
+  }
+  icon.addEventListener('click', () => { const opening = picker.classList.contains('hidden'); $('#budget-fields').querySelectorAll('.envelope-icon-picker').forEach((menu) => menu.classList.add('hidden')); $('#budget-fields').querySelectorAll('.envelope-icon-picker-toggle').forEach((button) => button.setAttribute('aria-expanded', 'false')); picker.classList.toggle('hidden', !opening); icon.setAttribute('aria-expanded', String(opening)); });
+  const order = document.createElement('div'); order.className = 'envelope-order-controls';
+  const orderLabel = document.createElement('span'); orderLabel.textContent = 'Порядок';
+  const up = document.createElement('button'); up.type = 'button'; up.className = 'envelope-move-button'; up.textContent = '↑'; up.title = 'Переместить выше'; up.setAttribute('aria-label', `Переместить конверт ${category.name} выше`); up.addEventListener('click', () => moveBudgetRow(row, -1));
+  const down = document.createElement('button'); down.type = 'button'; down.className = 'envelope-move-button'; down.textContent = '↓'; down.title = 'Переместить ниже'; down.setAttribute('aria-label', `Переместить конверт ${category.name} ниже`); down.addEventListener('click', () => moveBudgetRow(row, 1));
+  order.append(orderLabel, up, down);
+  if (category.id === 'other' || category.id === 'gambling') { remove.disabled = true; remove.title = category.id === 'other' ? 'Конверт «Другое» нужен для неклассифицированных операций' : 'Конверт нужен для отдельного учёта платежей на азартные сайты'; }
+  remove.addEventListener('click', () => { row.remove(); updateBudgetMoveButtons(); });
+  row.append(icon, name, limit, remove, order, picker); $('#budget-fields').append(row); updateBudgetMoveButtons();
+}
+function updateBudgetMoveButtons() {
+  const rows = [...$('#budget-fields').querySelectorAll('.budget-editor-row')];
+  rows.forEach((row, index) => { const [up, down] = row.querySelectorAll('.envelope-move-button'); up.disabled = index === 0; down.disabled = index === rows.length - 1; });
+}
+function moveBudgetRow(row, offset) {
+  const rows = [...$('#budget-fields').querySelectorAll('.budget-editor-row')]; const index = rows.indexOf(row); const target = rows[index + offset];
+  if (!target) return;
+  if (offset < 0) target.before(row); else target.after(row);
+  updateBudgetMoveButtons();
 }
 function createEnvelope() {
   const palette = [
@@ -656,7 +821,7 @@ function openIncomeSchedule(schedule = null) {
   $('#income-schedule-id').value = schedule?.id || ''; $('#income-schedule-name').value = schedule?.name || '';
   $('#income-schedule-amount').value = schedule?.amount || ''; $('#income-schedule-frequency').value = schedule?.frequency || 'weekly';
   $('#income-schedule-date').value = schedule?.nextDate || ''; $('#income-schedule-reminder').value = String(schedule?.reminderDays ?? 3);
-  $('#income-schedule-category').value = schedule?.category || 'salary';
+  fillIncomeScheduleCategory(schedule?.category || 'salary');
   $('#income-schedule-title').textContent = schedule ? 'Изменить поступление' : 'Добавить поступление';
   $('#delete-income-schedule').classList.toggle('hidden', !schedule);
   dialog('income-schedule-dialog').showModal();
@@ -664,7 +829,7 @@ function openIncomeSchedule(schedule = null) {
 function openExpenseSchedule(schedule = null) {
   editingExpenseScheduleId = schedule?.id || null;
   $('#expense-schedule-id').value = schedule?.id || ''; $('#expense-schedule-name').value = schedule?.name || ''; $('#expense-schedule-amount').value = schedule?.amount || '';
-  const select = $('#expense-schedule-category'); select.replaceChildren(); expenseCategories().forEach((category) => { const option = document.createElement('option'); option.value = category.id; option.textContent = category.name; select.append(option); });
+  const select = $('#expense-schedule-category'); select.replaceChildren(); expenseCategories().forEach((category) => { const option = document.createElement('option'); option.value = category.id; option.textContent = `${category.icon || '◦'}  ${category.name}`; select.append(option); });
   select.value = schedule?.category || expenseCategories()[0]?.id || 'other'; $('#expense-schedule-frequency').value = schedule?.frequency || 'monthly';
   $('#expense-schedule-date').value = schedule?.nextDate || localDateValue(); $('#expense-schedule-reminder').value = String(schedule?.reminderDays ?? 3);
   $('#expense-schedule-title').textContent = schedule ? 'Изменить расход' : 'Добавить расход'; $('#delete-expense-schedule').classList.toggle('hidden', !schedule); dialog('expense-schedule-dialog').showModal();
@@ -728,7 +893,7 @@ $('#budget-form').addEventListener('submit', (event) => {
     ...categoryFor(row.dataset.envelopeRow),
     id: row.dataset.envelopeRow,
     name: row.querySelector('.envelope-name-input').value.trim(),
-    icon: row.querySelector('.envelope-icon').textContent,
+    icon: row.dataset.icon || '◦',
     color: row.dataset.color,
     ink: row.dataset.ink
   }));
@@ -745,6 +910,33 @@ $('#budget-form').addEventListener('submit', (event) => {
   state.envelopes = nextEnvelopes; state.budgets = nextBudgets;
   state.tolerancePercent = Math.min(100, Math.max(0, Number($('#tolerance-input').value) || 0));
   persist(); render(); dialog('budget-dialog').close(); showToast('Конверты и лимиты сохранены');
+});
+$('#manage-income-categories-entry').addEventListener('click', openIncomeCategoryManager);
+$('#manage-income-categories-schedule').addEventListener('click', openIncomeCategoryManager);
+$('#add-income-category').addEventListener('click', addIncomeCategory);
+$('#income-category-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const previousEntryCategory = $('#category').value;
+  const rows = [...$('#income-category-fields').querySelectorAll('[data-income-category-row]')];
+  const nextCategories = rows.map((row) => ({
+    ...categoryFor(row.dataset.incomeCategoryRow, 'income'),
+    id: row.dataset.incomeCategoryRow,
+    name: row.querySelector('.income-type-name-input').value.trim(),
+    icon: row.dataset.icon || '＋',
+    color: row.dataset.color,
+    ink: row.dataset.ink
+  }));
+  if (!nextCategories.length || nextCategories.some((category) => !category.name)) { showToast('У каждого типа должно быть название'); return; }
+  const names = nextCategories.map((category) => category.name.toLocaleLowerCase('ru-RU'));
+  if (new Set(names).size !== names.length) { showToast('Названия типов должны отличаться'); return; }
+  if (!nextCategories.some((category) => category.id === 'other-income')) { showToast('Оставь тип «Другое» как запасной вариант'); return; }
+  const nextIds = new Set(nextCategories.map((category) => category.id));
+  for (const entry of state.entries) if (entry.kind === 'income' && !nextIds.has(entry.category)) entry.category = 'other-income';
+  for (const schedule of state.incomeSchedules) if (!nextIds.has(schedule.category)) schedule.category = 'other-income';
+  state.incomeCategories = nextCategories;
+  fillIncomeScheduleCategory();
+  if (entryKind === 'income') { fillCategorySelect(); $('#category').value = nextIds.has(previousEntryCategory) ? previousEntryCategory : 'other-income'; }
+  persist(); render(); dialog('income-category-dialog').close(); showToast('Типы дохода сохранены');
 });
 $('#add-button').addEventListener('click', () => openEntry('expense'));
 $('#add-income-shortcut').addEventListener('click', () => openEntry('income'));
@@ -903,7 +1095,8 @@ $('#backup-file').addEventListener('change', async (event) => {
     const backup = JSON.parse(await file.text()); const imported = backup?.data && typeof backup.data === 'object' ? backup.data : backup;
     if (!Array.isArray(imported.entries)) throw new Error('В файле нет списка записей бюджета.');
     if (!confirm('Заменить данные этого браузера резервной копией?')) return;
-    state = { ...structuredClone(defaults), ...imported, budgets: { ...defaults.budgets, ...(imported.budgets || {}) } };
+    state = { ...structuredClone(defaults), ...imported, envelopes: mergeDefaultEnvelopes(imported.envelopes), incomeCategories: Array.isArray(imported.incomeCategories) && imported.incomeCategories.length ? imported.incomeCategories : structuredClone(defaults.incomeCategories), budgets: { ...defaults.budgets, ...(imported.budgets || {}) } };
+    if (migrateImportedStatementEntries()) persist();
     persist(); render(); showToast('Резервная копия загружена');
   } catch (error) { showToast(error.message || 'Не удалось прочитать файл'); }
   finally { event.target.value = ''; }

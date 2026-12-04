@@ -31,6 +31,11 @@
           <div class="balance-track"><span id="balance-progress"></span></div>
         </section>
 
+        <section class="gambling-summary" aria-label="Расходы на азартные сайты">
+          <div><p class="eyebrow">ПЛАТЕЖИ НА АЗАРТНЫЕ САЙТЫ</p><p class="gambling-summary-copy" id="gambling-summary-copy">Сумма за месяц по записям и выписке</p></div>
+          <div class="gambling-summary-total"><strong id="gambling-total">0 ₽</strong><small id="gambling-count">Пока нет операций</small></div>
+        </section>
+
         <section class="weekly-card" aria-label="Текущая денежная неделя">
           <div class="weekly-top"><div><p class="eyebrow">ДЕНЕЖНАЯ НЕДЕЛЯ</p><h2 id="week-range">Ещё не началась</h2></div><span class="week-badge">7 дней</span></div>
           <div class="weekly-main"><div><span class="weekly-label">ОСТАЛОСЬ</span><strong id="week-remaining">₽0</strong></div><div class="weekly-stats"><span>Получено <b id="week-income">₽0</b></span><span>Расходы + цель <b id="week-expense">₽0</b></span></div></div>
@@ -70,7 +75,7 @@
         <div class="dialog-top"><div><p class="eyebrow">НОВАЯ ЗАПИСЬ</p><h2 id="entry-title">Добавить расход</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
         <div class="segmented"><button type="button" class="segment active" data-kind="expense">Расход</button><button type="button" class="segment" data-kind="income">Доход</button></div>
         <label class="field-label" for="amount">Сумма</label><div class="amount-input"><span>₽</span><input id="amount" name="amount" type="number" min="1" step="1" placeholder="0" inputmode="decimal" required /></div>
-        <label class="field-label" for="category">Категория</label><select id="category" required></select>
+        <label class="field-label" id="entry-category-label" for="category">Категория</label><select id="category" required></select><button type="button" class="text-button category-manage-link hidden" id="manage-income-categories-entry">Настроить типы дохода</button>
         <label class="field-label" for="note">Заметка <span class="optional">необязательно</span></label><input id="note" maxlength="60" placeholder="Например, продукты на неделю" />
         <label class="week-start-choice" id="week-start-choice"><input id="week-start" type="checkbox" checked /><span><b>Начать денежную неделю</b><small>Отметь, если это еженедельное поступление</small></span></label>
         <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
@@ -107,6 +112,7 @@
       <form method="dialog" id="budget-form">
         <div class="dialog-top"><div><p class="eyebrow">МОИ ЛИМИТЫ</p><h2>Конверты на месяц</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
         <p class="muted small-copy">Выбери суммы, которые подходят тебе. Это ориентиры, а не строгие правила.</p>
+        <p class="muted envelope-editor-help">Нажми на значок, чтобы выбрать эмодзи. Стрелками меняй порядок конвертов.</p>
         <div id="budget-fields" class="budget-fields"></div>
         <button type="button" class="secondary-button add-envelope-button" id="add-budget-envelope">＋ Добавить конверт</button>
         <label class="field-label" for="tolerance-input">Допуск к месячному лимиту, %</label><input id="tolerance-input" type="number" min="0" max="100" step="1" inputmode="numeric" />
@@ -143,11 +149,21 @@
         <input id="income-schedule-id" type="hidden" />
         <label class="field-label" for="income-schedule-name">Название</label><input id="income-schedule-name" maxlength="60" placeholder="Например, стипендия или зарплата" required />
         <label class="field-label" for="income-schedule-amount">Ожидаемая сумма</label><div class="amount-input"><span>₽</span><input id="income-schedule-amount" type="number" min="1" step="1" inputmode="decimal" required /></div>
-        <label class="field-label" for="income-schedule-category">Тип дохода</label><select id="income-schedule-category"><option value="salary">Зарплата / стипендия</option><option value="other-income">Другое поступление</option></select>
+        <label class="field-label" for="income-schedule-category">Тип дохода</label><select id="income-schedule-category"></select><button type="button" class="text-button category-manage-link" id="manage-income-categories-schedule">Настроить типы дохода</button>
         <label class="field-label" for="income-schedule-frequency">Как часто</label><select id="income-schedule-frequency"><option value="weekly">Каждую неделю</option><option value="monthly">Каждый месяц</option></select>
         <label class="field-label" for="income-schedule-date">Ближайшая ожидаемая дата</label><input id="income-schedule-date" type="date" required />
         <label class="field-label" for="income-schedule-reminder">Напомнить заранее</label><select id="income-schedule-reminder"><option value="0">В день поступления</option><option value="1">За день</option><option value="3" selected>За 3 дня</option></select>
         <div class="form-actions"><button type="button" class="secondary-button danger-button hidden" id="delete-income-schedule">Удалить</button><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="income-category-dialog" class="dialog-card">
+      <form method="dialog" id="income-category-form">
+        <div class="dialog-top"><div><p class="eyebrow">СПИСОК ТИПОВ</p><h2>Источники дохода</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <p class="muted small-copy">Например, зарплата, стипендия, подработка или подарок. Значок и порядок можно настроить отдельно.</p>
+        <div id="income-category-fields" class="income-category-fields"></div>
+        <button type="button" class="secondary-button add-envelope-button" id="add-income-category">＋ Добавить тип дохода</button>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
       </form>
     </dialog>
 
@@ -164,7 +180,7 @@
     <dialog id="import-dialog" class="dialog-card">
       <form method="dialog" id="import-form">
         <div class="dialog-top"><div><p class="eyebrow">ЛОКАЛЬНЫЙ ИМПОРТ</p><h2>Выписка из банка</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
-        <p class="muted small-copy">Выбери CSV-файл выписки. Он обрабатывается в браузере и никуда не отправляется. Знакомые описания получат категорию по правилам, новые расходы попадут в «Другое».</p>
+        <p class="muted small-copy">CSV- или PDF-выписка обрабатывается в браузере и никуда не отправляется. Магазины, аптеки, транспорт, подписки и азартные сайты автоматически попадут в подходящие конверты. Перед импортом проверь категории и описания.</p>
         <label class="field-label" for="statement-file">Файл выписки</label><input id="statement-file" type="file" accept=".csv,.pdf,text/csv,text/plain,application/pdf" />
         <div id="import-mapping" class="import-mapping hidden">
           <p class="import-summary" id="import-summary"></p>
@@ -219,7 +235,7 @@
     <dialog id="category-rules-dialog" class="dialog-card">
       <form method="dialog">
         <div class="dialog-top"><div><p class="eyebrow">АВТОРАСПРЕДЕЛЕНИЕ</p><h2>Правила категорий</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
-        <p class="muted small-copy">Импорт будет искать эти слова в описании операции. Более точное правило имеет приоритет.</p>
+        <p class="muted small-copy">Известные магазины распознаются автоматически. Здесь можно добавить свои слова; личные правила имеют приоритет.</p>
         <div class="category-rules-list" id="category-rules-list"></div>
         <div class="form-actions"><button type="button" class="primary-button" data-close>Готово</button></div>
       </form>
