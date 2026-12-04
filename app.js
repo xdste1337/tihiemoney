@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 21182)
-Total output lines: 915
-
 const STORE_KEY = 'quiet-budget-v1';
 const categories = [
   { id: 'home', name: 'Жильё и счета', icon: '⌂', color: '#e8ede7', ink: '#456650' },
@@ -455,7 +452,63 @@ function parseCsvText(text) {
 }
 async function parseAlfaPdf(buffer) {
   const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pd…1182 tokens truncated… dateIndex);
+  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise; const lines = [];
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    const page = await pdf.getPage(pageNumber); const content = await page.getTextContent(); const pageLines = [];
+    for (const item of content.items) {
+      if (!item.str?.trim()) continue;
+      const y = Math.round(item.transform[5] / 2) * 2; let line = pageLines.find((candidate) => Math.abs(candidate.y - y) <= 2);
+      if (!line) { line = { y, items: [] }; pageLines.push(line); } line.items.push({ x: item.transform[4], text: item.str.trim() });
+    }
+    pageLines.sort((a, b) => b.y - a.y).forEach((line) => {
+      line.items.sort((a, b) => a.x - b.x); lines.push(line.items.map((item) => item.text).join(' '));
+    });
+  }
+  let inOperations = false; const transactions = [];
+  for (const line of lines) {
+    if (/Операции по счету/i.test(line)) { inOperations = true; continue; }
+    if (!inOperations || /Уполномоченное лицо|Страница \d+ из \d+/i.test(line)) continue;
+    if (/^\d{2}\.\d{2}\.\d{4}\s+\S+/.test(line)) transactions.push(line);
+    else if (transactions.length && !/Дата проводки|Код операции|Сумма в валюте счета/.test(line)) transactions[transactions.length - 1] += ` ${line}`;
+  }
+  const rows = [];
+  for (const transaction of transactions) {
+    const date = transaction.match(/^(\d{2}\.\d{2}\.\d{4})/); const amounts = [...transaction.matchAll(/([+-]?\s*[\d ]+,\d{2})\s*RUR\b/g)];
+    if (!date || !amounts.length) continue;
+    const amountMatch = amounts.at(-1); const amount = parseAmount(amountMatch[1]); if (!Number.isFinite(amount) || amount === 0) continue;
+    const description = transaction.slice(date[0].length, amountMatch.index).replace(/^\s*\S+\s+/, '').replace(/\s+/g, ' ').trim();
+    rows.push({ date: `${date[1].slice(6)}-${date[1].slice(3,5)}-${date[1].slice(0,2)}`, description, amount });
+  }
+  if (!rows.length) throw new Error('В PDF не нашёл операции. Если файл защищён паролем или это скан, выгрузи выписку в CSV.');
+  return rows;
+}
+function normalizedHeader(value) { return String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim(); }
+function detectStatementHeader(rows) {
+  return rows.findIndex((row) => {
+    const headers = row.map(normalizedHeader);
+    return headers.some((value) => /дата|date/.test(value)) && headers.some((value) => /сумм|amount|дебет|расход|списан|кредит|приход|зачислен/.test(value));
+  });
+}
+function setColumnOptions(select, headers, selectedIndex = -1, optional = false) {
+  select.replaceChildren();
+  const empty = document.createElement('option'); empty.value = ''; empty.textContent = optional ? 'Не выбирать' : 'Выбери столбец'; select.append(empty);
+  headers.forEach((header, index) => { const option = document.createElement('option'); option.value = String(index); option.textContent = header || `Столбец ${index + 1}`; select.append(option); });
+  if (selectedIndex >= 0) select.value = String(selectedIndex);
+}
+function headerMatch(headers, expressions) { return headers.findIndex((header) => expressions.some((expression) => expression.test(normalizedHeader(header)))); }
+function configureImport(rows) {
+  const headerIndex = detectStatementHeader(rows);
+  if (headerIndex < 0) throw new Error('Не нашёл строку с заголовками даты и суммы. Попробуй CSV-выписку из интернет-банка.');
+  const headers = rows[headerIndex]; const data = rows.slice(headerIndex + 1).filter((row) => row.length > 1);
+  const dateIndex = headerMatch(headers, [/^дата$/, /дата операции/, /дата проводки/, /^date/]);
+  const descriptionIndex = headerMatch(headers, [/описан/, /назначен/, /детали/, /merchant/, /description/]);
+  const debitIndex = headerMatch(headers, [/дебет/, /списан/, /расход/, /debit/]);
+  const creditIndex = headerMatch(headers, [/кредит/, /зачислен/, /приход/, /credit/]);
+  const amountIndex = headerMatch(headers, [/сумма операции/, /^сумма$/, /amount/, /сумм/]);
+  const kindIndex = headerMatch(headers, [/тип операции/, /вид операции/, /направлен/, /^type$/]);
+  parsedStatement = { headers, data, dateIndex, descriptionIndex, amountIndex, debitIndex, creditIndex, kindIndex };
+  setColumnOptions($('#date-column'), headers, dateIndex);
   setColumnOptions($('#description-column'), headers, descriptionIndex, true);
   setColumnOptions($('#amount-column'), headers, amountIndex);
   setColumnOptions($('#debit-column'), headers, debitIndex);
