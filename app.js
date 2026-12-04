@@ -107,14 +107,18 @@ function showCloudAccount() {
 function applyCloudState(snapshot) {
   if (!snapshot || typeof snapshot !== 'object' || !Array.isArray(snapshot.entries)) throw new Error('В облаке сохранены данные неизвестного формата.');
   state = { ...structuredClone(defaults), ...snapshot, envelopes: mergeDefaultEnvelopes(snapshot.envelopes), incomeCategories: Array.isArray(snapshot.incomeCategories) && snapshot.incomeCategories.length ? snapshot.incomeCategories : structuredClone(defaults.incomeCategories), budgets: { ...defaults.budgets, ...(snapshot.budgets || {}) } };
+  const migrated = migrateImportedStatementEntries();
   window.BudgetStorage.save(STORE_KEY, state); render();
+  return migrated;
 }
 async function pullCloudState(row = null) {
   if (!cloudUser) return;
   const latest = row || await window.CloudSync.getRow(cloudUser.$id);
   if (!latest) { cloudStatus('В облаке пока нет снимка бюджета.'); return false; }
-  applyCloudState(await window.CloudSync.parseSnapshot(latest)); cloudSnapshotAt = latest.$updatedAt; cloudDirty = false;
-  cloudStatus(`Загружено из облака · ${new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(latest.$updatedAt))}`); return true;
+  const migrated = applyCloudState(await window.CloudSync.parseSnapshot(latest)); cloudSnapshotAt = latest.$updatedAt; cloudDirty = migrated;
+  cloudStatus(`Загружено из облака${migrated ? ' · категории выписки обновлены' : ''} · ${new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(latest.$updatedAt))}`);
+  if (migrated) { clearTimeout(cloudTimer); cloudTimer = setTimeout(() => syncCloudNow(false), 900); }
+  return true;
 }
 async function uploadCloudState(force = false) {
   if (!cloudUser) return;
