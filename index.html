@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta id="theme-color-meta" name="theme-color" content="#fffdfd" />
+    <meta name="description" content="Личный бюджет и спокойный план на случай тяги поставить." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Тихий бюджет</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="Тихий бюджет — главная"><span class="brand-mark">т.</span><span>тихий бюджет</span></a>
+        <button class="text-button account-top-button" id="account-button">Аккаунт</button>
+        <button class="icon-button" id="settings-button" aria-label="Настройки и данные" title="Настройки">•••</button>
+      </header>
+
+      <main id="home">
+        <section class="greeting">
+          <div><p class="eyebrow" id="today-label">МОЙ ПЛАН</p><h1>Деньги под контролем.</h1><p class="muted">Без осуждения. Просто следующий шаг.</p></div>
+          <button class="urge-button" id="urge-button"><span class="urge-icon">Ⅱ</span><span><b>Тянет поставить?</b><small>Пауза и план поддержки</small></span><span class="arrow">↗</span></button>
+        </section>
+
+        <section class="balance-card" aria-label="Сводка за месяц">
+          <div class="balance-heading"><span>ОСТАЛОСЬ В ЭТОМ МЕСЯЦЕ</span><button class="text-button" id="add-income-shortcut">+ доход</button></div>
+          <div class="balance-value" id="balance-value">₽0</div>
+          <div class="balance-foot"><span><i class="dot income-dot"></i>Получено <b id="income-total">₽0</b></span><span><i class="dot expense-dot"></i>Потрачено <b id="expense-total">₽0</b></span></div>
+          <div class="balance-track"><span id="balance-progress"></span></div>
+        </section>
+
+        <section class="weekly-card" aria-label="Текущая денежная неделя">
+          <div class="weekly-top"><div><p class="eyebrow">ДЕНЕЖНАЯ НЕДЕЛЯ</p><h2 id="week-range">Ещё не началась</h2></div><span class="week-badge">7 дней</span></div>
+          <div class="weekly-main"><div><span class="weekly-label">ОСТАЛОСЬ</span><strong id="week-remaining">₽0</strong></div><div class="weekly-stats"><span>Получено <b id="week-income">₽0</b></span><span>Расходы + цель <b id="week-expense">₽0</b></span></div></div>
+          <p class="weekly-hint" id="week-hint">Добавь поступление и отметь начало денежной недели.</p>
+        </section>
+
+        <div class="section-heading income-heading"><div><p class="eyebrow">НА БЛИЖАЙШЕЕ</p><h2>Ожидаемые деньги</h2></div><button class="text-button" id="add-income-schedule">+ добавить</button></div>
+        <section class="income-schedule-list" id="income-schedule-list" aria-label="Планируемые поступления"></section>
+
+        <div class="section-heading"><div><p class="eyebrow">ПЛАНОВЫЕ ПЛАТЕЖИ</p><h2>Регулярные расходы</h2></div><button class="text-button" id="add-expense-schedule">+ добавить</button></div>
+        <section class="income-schedule-list" id="expense-schedule-list" aria-label="Регулярные расходы"></section>
+
+        <div class="section-heading"><div><p class="eyebrow">КОПЛЮ НА ВАЖНОЕ</p><h2>Цели накоплений</h2></div><button class="text-button" id="add-savings-goal">+ цель</button></div>
+        <section class="income-schedule-list" id="savings-goals-list" aria-label="Цели накоплений"></section>
+
+        <div class="section-heading"><div><p class="eyebrow">РАСПРЕДЕЛЕНИЕ</p><h2>Мои конверты</h2></div><button class="text-button" id="edit-budgets">Настроить</button></div>
+        <section class="envelopes" id="envelopes" aria-label="Бюджетные категории"></section>
+
+        <div class="section-heading debt-heading"><div><p class="eyebrow">ОБЯЗАТЕЛЬСТВА</p><h2>Кредиты и долги</h2></div><button class="text-button" id="add-debt">+ добавить</button></div>
+        <section class="debt-list" id="debt-list" aria-label="Список кредитов и долгов"></section>
+        <div class="debt-tools"><button class="text-button" id="enable-debt-notifications">Включить уведомления</button><small id="notification-status">О поступлениях и платежах, пока приложение открыто</small></div>
+
+        <div class="section-heading history-heading"><div><p class="eyebrow">ЗАПИСИ</p><h2>История за месяц</h2></div><div class="heading-actions"><button class="text-button" id="import-statement">Импорт выписки</button></div></div>
+        <label class="history-month-label" for="history-month">Месяц</label><select id="history-month" class="history-month"></select>
+        <section class="history-summary" id="history-summary"></section>
+        <section class="transactions" id="transactions" aria-live="polite"></section>
+
+        <aside class="privacy-note"><span>◉</span><p id="privacy-note-text">Твои записи хранятся только в этом браузере. Никто больше их не видит.</p></aside>
+      </main>
+
+      <button class="add-button" id="add-button" aria-label="Добавить запись"><span>＋</span> Добавить запись</button>
+      <nav class="bottom-nav" aria-label="Основная навигация"><a class="nav-item active" href="#home"><span>⌂</span><small>Обзор</small></a><button class="nav-item" id="nav-budget"><span>▤</span><small>Бюджет</small></button><button class="nav-item" id="nav-history"><span>↕</span><small>История</small></button><button class="nav-item" id="nav-debt"><span>₽</span><small>Долги</small></button><button class="nav-item" id="nav-urge"><span>Ⅱ</span><small>Пауза</small></button></nav>
+    </div>
+
+    <dialog id="entry-dialog" class="dialog-card">
+      <form method="dialog" id="entry-form">
+        <div class="dialog-top"><div><p class="eyebrow">НОВАЯ ЗАПИСЬ</p><h2 id="entry-title">Добавить расход</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <div class="segmented"><button type="button" class="segment active" data-kind="expense">Расход</button><button type="button" class="segment" data-kind="income">Доход</button></div>
+        <label class="field-label" for="amount">Сумма</label><div class="amount-input"><span>₽</span><input id="amount" name="amount" type="number" min="1" step="1" placeholder="0" inputmode="decimal" required /></div>
+        <label class="field-label" for="category">Категория</label><select id="category" required></select>
+        <label class="field-label" for="note">Заметка <span class="optional">необязательно</span></label><input id="note" maxlength="60" placeholder="Например, продукты на неделю" />
+        <label class="week-start-choice" id="week-start-choice"><input id="week-start" type="checkbox" checked /><span><b>Начать денежную неделю</b><small>Отметь, если это еженедельное поступление</small></span></label>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="expense-schedule-dialog" class="dialog-card"><form method="dialog" id="expense-schedule-form">
+      <div class="dialog-top"><div><p class="eyebrow">РЕГУЛЯРНЫЙ ПЛАТЁЖ</p><h2 id="expense-schedule-title">Добавить расход</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+      <input id="expense-schedule-id" type="hidden" />
+      <label class="field-label" for="expense-schedule-name">Название</label><input id="expense-schedule-name" maxlength="60" placeholder="Например, связь или проездной" required />
+      <label class="field-label" for="expense-schedule-amount">Сумма</label><div class="amount-input"><span>₽</span><input id="expense-schedule-amount" type="number" min="1" step="1" required /></div>
+      <label class="field-label" for="expense-schedule-category">Конверт</label><select id="expense-schedule-category"></select>
+      <label class="field-label" for="expense-schedule-frequency">Как часто</label><select id="expense-schedule-frequency"><option value="weekly">Каждую неделю</option><option value="monthly">Каждый месяц</option></select>
+      <label class="field-label" for="expense-schedule-date">Следующая дата оплаты</label><input id="expense-schedule-date" type="date" required />
+      <label class="field-label" for="expense-schedule-reminder">Напомнить заранее</label><select id="expense-schedule-reminder"><option value="0">В день оплаты</option><option value="1">За день</option><option value="3" selected>За 3 дня</option></select>
+      <div class="form-actions"><button type="button" class="secondary-button danger-button hidden" id="delete-expense-schedule">Удалить</button><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+    </form></dialog>
+    <dialog id="savings-goal-dialog" class="dialog-card"><form method="dialog" id="savings-goal-form">
+      <div class="dialog-top"><div><p class="eyebrow">МОЯ ЦЕЛЬ</p><h2 id="savings-goal-title">Новая цель</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+      <input id="savings-goal-id" type="hidden" />
+      <label class="field-label" for="savings-goal-name">На что копим</label><input id="savings-goal-name" maxlength="60" placeholder="Например, подушка безопасности" required />
+      <label class="field-label" for="savings-goal-target">Целевая сумма</label><div class="amount-input"><span>₽</span><input id="savings-goal-target" type="number" min="1" step="1" required /></div>
+      <div class="form-actions"><button type="button" class="secondary-button danger-button hidden" id="delete-savings-goal">Удалить</button><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+    </form></dialog>
+    <dialog id="savings-contribution-dialog" class="dialog-card"><form method="dialog" id="savings-contribution-form">
+      <div class="dialog-top"><div><p class="eyebrow">ДВИЖЕНИЕ ПО ЦЕЛИ</p><h2 id="savings-contribution-title">Отложить</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+      <input id="savings-contribution-id" type="hidden" /><input id="savings-contribution-kind" type="hidden" />
+      <label class="field-label" for="savings-contribution-amount">Сумма</label><div class="amount-input"><span>₽</span><input id="savings-contribution-amount" type="number" min="1" step="1" required /></div>
+      <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Записать</button></div>
+    </form></dialog>
+
+    <dialog id="budget-dialog" class="dialog-card">
+      <form method="dialog" id="budget-form">
+        <div class="dialog-top"><div><p class="eyebrow">МОИ ЛИМИТЫ</p><h2>Конверты на месяц</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <p class="muted small-copy">Выбери суммы, которые подходят тебе. Это ориентиры, а не строгие правила.</p>
+        <div id="budget-fields" class="budget-fields"></div>
+        <button type="button" class="secondary-button add-envelope-button" id="add-budget-envelope">＋ Добавить конверт</button>
+        <label class="field-label" for="tolerance-input">Допуск к месячному лимиту, %</label><input id="tolerance-input" type="number" min="0" max="100" step="1" inputmode="numeric" />
+        <p class="muted small-copy">Превышение в пределах допуска помечается мягко; фактический остаток не меняется.</p>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить лимиты</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="debt-dialog" class="dialog-card">
+      <form method="dialog" id="debt-form">
+        <div class="dialog-top"><div><p class="eyebrow">НОВОЕ ОБЯЗАТЕЛЬСТВО</p><h2>Добавить долг</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <label class="field-label" for="debt-name">Название</label><input id="debt-name" maxlength="60" placeholder="Например, кредитка или долг другу" required />
+        <label class="field-label" for="debt-balance">Остаток долга</label><div class="amount-input"><span>₽</span><input id="debt-balance" type="number" min="1" step="1" inputmode="decimal" required /></div>
+        <label class="field-label" for="debt-payment">Плановый платёж <span class="optional">необязательно</span></label><div class="amount-input"><span>₽</span><input id="debt-payment" type="number" min="0" step="1" inputmode="decimal" /></div>
+        <label class="field-label" for="debt-due">Ближайшая дата платежа <span class="optional">необязательно</span></label><input id="debt-due" type="date" />
+        <label class="week-start-choice"><input id="debt-repeat" type="checkbox" checked /><span><b>Платёж повторяется каждый месяц</b><small>После отметки оплаты перенесу напоминание на месяц</small></span></label>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить долг</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="debt-payment-dialog" class="dialog-card">
+      <form method="dialog" id="debt-payment-form">
+        <div class="dialog-top"><div><p class="eyebrow">ПЛАТЁЖ ПО ДОЛГУ</p><h2 id="debt-payment-title">Записать платёж</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <input id="payment-debt-id" type="hidden" />
+        <label class="field-label" for="payment-amount">Сумма платежа</label><div class="amount-input"><span>₽</span><input id="payment-amount" type="number" min="1" step="1" inputmode="decimal" required /></div>
+        <p class="muted small-copy">Платёж уменьшит остаток долга и попадёт в расходы текущего месяца и недели.</p>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Записать оплату</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="income-schedule-dialog" class="dialog-card">
+      <form method="dialog" id="income-schedule-form">
+        <div class="dialog-top"><div><p class="eyebrow">ПЛАН ПОСТУПЛЕНИЙ</p><h2 id="income-schedule-title">Добавить поступление</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <input id="income-schedule-id" type="hidden" />
+        <label class="field-label" for="income-schedule-name">Название</label><input id="income-schedule-name" maxlength="60" placeholder="Например, стипендия или зарплата" required />
+        <label class="field-label" for="income-schedule-amount">Ожидаемая сумма</label><div class="amount-input"><span>₽</span><input id="income-schedule-amount" type="number" min="1" step="1" inputmode="decimal" required /></div>
+        <label class="field-label" for="income-schedule-category">Тип дохода</label><select id="income-schedule-category"><option value="salary">Зарплата / стипендия</option><option value="other-income">Другое поступление</option></select>
+        <label class="field-label" for="income-schedule-frequency">Как часто</label><select id="income-schedule-frequency"><option value="weekly">Каждую неделю</option><option value="monthly">Каждый месяц</option></select>
+        <label class="field-label" for="income-schedule-date">Ближайшая ожидаемая дата</label><input id="income-schedule-date" type="date" required />
+        <label class="field-label" for="income-schedule-reminder">Напомнить заранее</label><select id="income-schedule-reminder"><option value="0">В день поступления</option><option value="1">За день</option><option value="3" selected>За 3 дня</option></select>
+        <div class="form-actions"><button type="button" class="secondary-button danger-button hidden" id="delete-income-schedule">Удалить</button><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="income-receive-dialog" class="dialog-card">
+      <form method="dialog" id="income-receive-form">
+        <div class="dialog-top"><div><p class="eyebrow">ПОСТУПЛЕНИЕ</p><h2 id="income-receive-title">Деньги пришли?</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <input id="income-receive-id" type="hidden" />
+        <label class="field-label" for="income-received-amount">Фактически пришло</label><div class="amount-input"><span>₽</span><input id="income-received-amount" type="number" min="1" step="1" inputmode="decimal" required /></div>
+        <p class="muted small-copy" id="income-received-hint"></p>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Пока нет</button><button type="submit" class="primary-button">Записать доход</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="import-dialog" class="dialog-card">
+      <form method="dialog" id="import-form">
+        <div class="dialog-top"><div><p class="eyebrow">ЛОКАЛЬНЫЙ ИМПОРТ</p><h2>Выписка из банка</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <p class="muted small-copy">Выбери CSV-файл выписки. Он обрабатывается в браузере и никуда не отправляется. Знакомые описания получат категорию по правилам, новые расходы попадут в «Другое».</p>
+        <label class="field-label" for="statement-file">Файл выписки</label><input id="statement-file" type="file" accept=".csv,.pdf,text/csv,text/plain,application/pdf" />
+        <div id="import-mapping" class="import-mapping hidden">
+          <p class="import-summary" id="import-summary"></p>
+          <label class="field-label" for="date-column">Столбец даты</label><select id="date-column"></select>
+          <label class="field-label" for="description-column">Описание операции <span class="optional">необязательно</span></label><select id="description-column"></select>
+          <div id="amount-column-wrap"><label class="field-label" for="amount-column">Сумма со знаком (+ доход, − расход)</label><select id="amount-column"></select></div>
+          <div id="debit-credit-wrap" class="hidden"><p class="muted small-copy">Или выбери отдельные столбцы расхода и поступления:</p><label class="field-label" for="debit-column">Расход</label><select id="debit-column"></select><label class="field-label" for="credit-column">Поступление</label><select id="credit-column"></select></div>
+          <label class="week-start-choice"><input id="import-weekly-income" type="checkbox" /><span><b>Поступления в файле — начало денежной недели</b><small>Включи, если выписка содержит твои еженедельные деньги</small></span></label>
+          <div class="import-preview" id="import-preview"></div>
+        </div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Закрыть</button><button type="button" class="primary-button" id="confirm-import" disabled>Импортировать</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="edit-entry-dialog" class="dialog-card">
+      <form method="dialog" id="edit-entry-form">
+        <div class="dialog-top"><div><p class="eyebrow">ИЗМЕНИТЬ ЗАПИСЬ</p><h2>Категория и заметка</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <input id="edit-entry-id" type="hidden" />
+        <input id="edit-rule-id" type="hidden" />
+        <label class="field-label" for="edit-category">Категория</label><select id="edit-category"></select>
+        <label class="field-label" for="edit-note">Заметка</label><input id="edit-note" maxlength="120" />
+        <label class="week-start-choice"><input id="edit-entry-ignored" type="checkbox" /><span><b>Не учитывать в бюджете</b><small>Например, перевод между своими счетами</small></span></label>
+        <label class="week-start-choice"><input id="remember-category-rule" type="checkbox" /><span><b>Запомнить категорию для будущих выписок</b><small>Например, относить покупки с «Пятёрочка» к еде</small></span></label>
+        <label class="field-label hidden" id="rule-keyword-label" for="rule-keyword">Слово или фраза в описании</label><input class="hidden" id="rule-keyword" maxlength="50" placeholder="Например, пятёрочка" />
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Закрыть</button><button type="submit" class="primary-button">Сохранить</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="urge-dialog" class="dialog-card urge-dialog">
+      <form method="dialog" id="urge-form">
+        <button class="close-button floating-close" aria-label="Закрыть">×</button>
+        <div class="urge-orb">Ⅱ</div><p class="eyebrow centered">МОЖНО ПРОСТО ПЕРЕЖДАТЬ</p><h2 class="urge-title">Сейчас не нужно решать.</h2>
+        <p class="muted centered">Сделай паузу на 15 минут. Импульс может стать слабее, пока ты занимаешься чем-то безопасным.</p>
+        <div class="urge-context" id="urge-context"></div>
+        <div class="timer" id="urge-timer">15:00</div>
+        <div class="urge-plan"><b>Что поможет прямо сейчас?</b><textarea id="urge-plan-input" rows="3" maxlength="240" placeholder="Например: выйти пройтись, написать близкому, убрать карту подальше"></textarea><button type="button" class="text-button" id="save-plan">Сохранить мой план</button></div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Закрыть</button><button type="button" class="primary-button" id="start-timer">Начать паузу</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="settings-dialog" class="dialog-card">
+      <form method="dialog" id="settings-form">
+        <div class="dialog-top"><div><p class="eyebrow">МОЁ ПРИЛОЖЕНИЕ</p><h2>Настройки и данные</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <label class="field-label" for="plan-input">Мой план поддержки</label><p class="muted small-copy">Сохрани имя близкого или действие, которое поможет переждать тягу.</p><textarea id="plan-input" rows="3" maxlength="240" placeholder="Например, позвонить Саше и выйти на прогулку"></textarea>
+        <label class="field-label" for="protected-reason">Что я хочу защитить</label><p class="muted small-copy">Короткая личная причина, которую покажем во время паузы.</p><input id="protected-reason" maxlength="100" placeholder="Например, спокойно дожить до следующего поступления" />
+        <label class="field-label" for="theme-select">Цветовая тема</label><select id="theme-select"><option value="light">Светлая · алый красный</option><option value="dark">Тёмная · тёмно-красный</option></select>
+        <button type="button" class="secondary-button rules-manage-button" id="manage-category-rules">Правила категорий</button>
+        <div class="settings-actions"><button type="button" class="secondary-button" id="export-data">Скачать мои данные</button><button type="button" class="secondary-button" id="import-backup">Загрузить резервную копию</button><input id="backup-file" class="hidden" type="file" accept="application/json,.json" /><button type="button" class="secondary-button danger-button" id="delete-data">Удалить все записи</button></div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Закрыть</button><button type="button" class="primary-button" id="save-settings">Сохранить</button></div>
+      </form>
+    </dialog>
+    <dialog id="category-rules-dialog" class="dialog-card">
+      <form method="dialog">
+        <div class="dialog-top"><div><p class="eyebrow">АВТОРАСПРЕДЕЛЕНИЕ</p><h2>Правила категорий</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <p class="muted small-copy">Импорт будет искать эти слова в описании операции. Более точное правило имеет приоритет.</p>
+        <div class="category-rules-list" id="category-rules-list"></div>
+        <div class="form-actions"><button type="button" class="primary-button" data-close>Готово</button></div>
+      </form>
+    </dialog>
+    <dialog id="account-dialog" class="dialog-card">
+      <form method="dialog" id="account-dialog-form">
+        <div class="dialog-top"><div><p class="eyebrow">ДОСТУП С РАЗНЫХ УСТРОЙСТВ</p><h2>Аккаунт и синхронизация</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
+        <p class="muted small-copy" id="account-status">Данные пока хранятся только в этом браузере.</p>
+        <div id="account-setup">
+          <p class="field-label">Настройка сервера Appwrite</p>
+          <label class="field-label" for="appwrite-endpoint">Endpoint</label><input id="appwrite-endpoint" type="url" placeholder="https://fra.cloud.appwrite.io/v1" />
+          <label class="field-label" for="appwrite-project">Project ID</label><input id="appwrite-project" autocomplete="off" />
+          <label class="field-label" for="appwrite-database">Database ID</label><input id="appwrite-database" autocomplete="off" />
+          <label class="field-label" for="appwrite-table">Table ID</label><input id="appwrite-table" autocomplete="off" />
+          <button type="button" class="secondary-button account-setup-save" id="save-appwrite-config">Сохранить параметры сервера</button>
+          <p class="muted small-copy">Это публичные ID проекта, не пароль. Серверный API-ключ сюда не вводи.</p>
+        </div>
+        <div id="account-auth" class="hidden">
+          <label class="field-label" for="account-email">Электронная почта</label><input id="account-email" type="email" autocomplete="email" />
+          <label class="field-label" for="account-password">Пароль аккаунта</label><input id="account-password" type="password" autocomplete="current-password" minlength="8" />
+          <div class="form-actions account-auth-actions"><button type="button" class="secondary-button" id="account-signup">Создать аккаунт</button><button type="button" class="primary-button" id="account-login">Войти</button></div>
+        </div>
+        <div id="account-connected" class="hidden">
+          <div class="account-actions"><button type="button" class="primary-button" id="sync-now">Синхронизировать</button><button type="button" class="secondary-button" id="use-cloud-copy">Загрузить из облака</button><button type="button" class="secondary-button" id="upload-local-copy">Записать данные этого устройства</button><button type="button" class="text-button" id="account-logout">Выйти из аккаунта</button></div>
+          <p class="muted small-copy">На сервер попадут финансовые записи, конверты, долги, цели и личный план поддержки. Пароль на этом сайте не сохраняется.</p>
+        </div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close>Закрыть</button></div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="storage.js"></script>
+    <script src="appwrite-config.js"></script>
+    <script src="cloud.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
