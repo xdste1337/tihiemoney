@@ -1,4 +1,4 @@
-Warning: truncated output (original token count: 21181)
+Warning: truncated output (original token count: 21182)
 Total output lines: 915
 
 const STORE_KEY = 'quiet-budget-v1';
@@ -72,7 +72,7 @@ async function pullCloudState(row = null) {
   if (!cloudUser) return;
   const latest = row || await window.CloudSync.getRow(cloudUser.$id);
   if (!latest) { cloudStatus('В облаке пока нет снимка бюджета.'); return false; }
-  applyCloudState(window.CloudSync.parseSnapshot(latest)); cloudSnapshotAt = latest.$updatedAt; cloudDirty = false;
+  applyCloudState(await window.CloudSync.parseSnapshot(latest)); cloudSnapshotAt = latest.$updatedAt; cloudDirty = false;
   cloudStatus(`Загружено из облака · ${new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(latest.$updatedAt))}`); return true;
 }
 async function uploadCloudState(force = false) {
@@ -455,7 +455,7 @@ function parseCsvText(text) {
 }
 async function parseAlfaPdf(buffer) {
   const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-di…1181 tokens truncated… dateIndex);
+  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pd…1182 tokens truncated… dateIndex);
   setColumnOptions($('#description-column'), headers, descriptionIndex, true);
   setColumnOptions($('#amount-column'), headers, amountIndex);
   setColumnOptions($('#debit-column'), headers, debitIndex);
