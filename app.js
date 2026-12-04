@@ -685,8 +685,15 @@ function openSavingsGoal(goal = null) {
   $('#savings-goal-title').textContent = goal ? 'Изменить цель' : 'Новая цель'; $('#delete-savings-goal').classList.toggle('hidden', !goal); dialog('savings-goal-dialog').showModal();
 }
 function openSavingsContribution(goal, kind) {
-  $('#savings-contribution-id').value = goal.id; $('#savings-contribution-kind').value = kind; $('#savings-contribution-title').textContent = kind === 'saving' ? `Отложить на «${goal.name}»` : `Вернуть из «${goal.name}»`;
+  const select = $('#savings-contribution-goal'); select.replaceChildren();
+  for (const item of state.savingsGoals) { const option = document.createElement('option'); option.value = item.id; option.textContent = item.name; select.append(option); }
+  select.value = goal.id; $('#savings-contribution-id').value = goal.id; $('#savings-contribution-kind').value = kind;
+  $('#savings-contribution-title').textContent = kind === 'saving' ? (state.savingsGoals.length > 1 ? 'Отложить на цель' : `Отложить на «${goal.name}»`) : `Вернуть из «${goal.name}»`;
   $('#savings-contribution-amount').value = ''; $('#savings-contribution-amount').max = kind === 'withdrawal' ? String(goalSaved(goal.id)) : ''; dialog('savings-contribution-dialog').showModal();
+}
+function openQuickSavings() {
+  if (!state.savingsGoals.length) { showToast('Сначала создай цель накоплений'); openSavingsGoal(); return; }
+  openSavingsContribution(state.savingsGoals[0], 'saving');
 }
 function openIncomeReceived(schedule) {
   $('#income-receive-id').value = schedule.id; $('#income-received-amount').value = schedule.amount;
@@ -739,8 +746,10 @@ $('#budget-form').addEventListener('submit', (event) => {
   state.tolerancePercent = Math.min(100, Math.max(0, Number($('#tolerance-input').value) || 0));
   persist(); render(); dialog('budget-dialog').close(); showToast('Конверты и лимиты сохранены');
 });
-$('#add-button').addEventListener('click', () => openEntry());
+$('#add-button').addEventListener('click', () => openEntry('expense'));
 $('#add-income-shortcut').addEventListener('click', () => openEntry('income'));
+$('#quick-save-button').addEventListener('click', openQuickSavings);
+$('#savings-contribution-goal').addEventListener('change', () => { const goalId = $('#savings-contribution-goal').value; $('#savings-contribution-id').value = goalId; const kind = $('#savings-contribution-kind').value; const goal = state.savingsGoals.find((item) => item.id === goalId); $('#savings-contribution-title').textContent = kind === 'saving' ? `Отложить на «${goal?.name || 'цель'}»` : `Вернуть из «${goal?.name || 'цели'}»`; $('#savings-contribution-amount').max = kind === 'withdrawal' ? String(goalSaved(goalId)) : ''; });
 $('#edit-budgets').addEventListener('click', openBudget);
 $('#add-budget-envelope').addEventListener('click', createEnvelope);
 $('#nav-budget').addEventListener('click', openBudget);
@@ -782,7 +791,7 @@ $('#delete-expense-schedule').addEventListener('click', () => { const id = $('#e
 $('#add-savings-goal').addEventListener('click', () => openSavingsGoal());
 $('#savings-goal-form').addEventListener('submit', (event) => { event.preventDefault(); const target = Number($('#savings-goal-target').value); if (target <= 0) return; const id = $('#savings-goal-id').value || crypto.randomUUID(); const goal = { id, name: $('#savings-goal-name').value.trim(), target }; const index = state.savingsGoals.findIndex((item) => item.id === id); if (index >= 0) state.savingsGoals[index] = goal; else state.savingsGoals.push(goal); persist(); render(); dialog('savings-goal-dialog').close(); });
 $('#delete-savings-goal').addEventListener('click', () => { const id = $('#savings-goal-id').value; if (!id || !confirm('Удалить цель? Записи об отложенных деньгах останутся в истории.')) return; state.savingsGoals = state.savingsGoals.filter((goal) => goal.id !== id); persist(); render(); dialog('savings-goal-dialog').close(); });
-$('#savings-contribution-form').addEventListener('submit', (event) => { event.preventDefault(); const goalId = $('#savings-contribution-id').value; const kind = $('#savings-contribution-kind').value; const amount = Number($('#savings-contribution-amount').value); if (!amount || amount <= 0 || (kind === 'withdrawal' && amount > goalSaved(goalId))) { showToast('Проверь сумму'); return; } const goal = state.savingsGoals.find((item) => item.id === goalId); state.entries.push({ id: crypto.randomUUID(), kind, amount, category: 'other-income', goalId, note: `${kind === 'saving' ? 'Цель' : 'Возврат'}: ${goal?.name || 'накопления'}`, date: new Date().toISOString() }); persist(); render(); dialog('savings-contribution-dialog').close(); });
+$('#savings-contribution-form').addEventListener('submit', (event) => { event.preventDefault(); const goalId = $('#savings-contribution-goal').value; const kind = $('#savings-contribution-kind').value; const amount = Number($('#savings-contribution-amount').value); if (!amount || amount <= 0 || (kind === 'withdrawal' && amount > goalSaved(goalId))) { showToast('Проверь сумму'); return; } const goal = state.savingsGoals.find((item) => item.id === goalId); state.entries.push({ id: crypto.randomUUID(), kind, amount, category: 'other-income', goalId, note: `${kind === 'saving' ? 'Цель' : 'Возврат'}: ${goal?.name || 'накопления'}`, date: new Date().toISOString() }); persist(); render(); dialog('savings-contribution-dialog').close(); });
 $('#income-schedule-form').addEventListener('submit', (event) => {
   event.preventDefault(); const amount = Number($('#income-schedule-amount').value);
   if (!Number.isFinite(amount) || amount <= 0 || !$('#income-schedule-date').value) { showToast('Проверь сумму и дату поступления'); return; }
