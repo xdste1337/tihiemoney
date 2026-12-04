@@ -25,7 +25,7 @@
         </section>
 
         <section class="balance-card" aria-label="Сводка за месяц">
-          <div class="balance-heading"><span>ОСТАЛОСЬ В ЭТОМ МЕСЯЦЕ</span><button class="text-button" id="add-income-shortcut">+ доход</button></div>
+          <div class="balance-heading"><span>ОСТАЛОСЬ В ЭТОМ МЕСЯЦЕ</span></div>
           <div class="balance-value" id="balance-value">₽0</div>
           <div class="balance-foot"><span><i class="dot income-dot"></i>Получено <b id="income-total">₽0</b></span><span><i class="dot expense-dot"></i>Потрачено <b id="expense-total">₽0</b></span></div>
           <div class="balance-track"><span id="balance-progress"></span></div>
@@ -61,7 +61,7 @@
         <aside class="privacy-note"><span>◉</span><p id="privacy-note-text">Твои записи хранятся только в этом браузере. Никто больше их не видит.</p></aside>
       </main>
 
-      <button class="add-button" id="add-button" aria-label="Добавить запись"><span>＋</span> Добавить запись</button>
+      <div class="quick-actions" role="group" aria-label="Быстрые действия"><button class="quick-action quick-expense" id="add-button"><span>−</span><small>Расход</small></button><button class="quick-action quick-income" id="add-income-shortcut"><span>＋</span><small>Доход</small></button><button class="quick-action quick-savings" id="quick-save-button"><span>↗</span><small>Отложить</small></button></div>
       <nav class="bottom-nav" aria-label="Основная навигация"><a class="nav-item active" href="#home"><span>⌂</span><small>Обзор</small></a><button class="nav-item" id="nav-budget"><span>▤</span><small>Бюджет</small></button><button class="nav-item" id="nav-history"><span>↕</span><small>История</small></button><button class="nav-item" id="nav-debt"><span>₽</span><small>Долги</small></button><button class="nav-item" id="nav-urge"><span>Ⅱ</span><small>Пауза</small></button></nav>
     </div>
 
@@ -98,6 +98,7 @@
     <dialog id="savings-contribution-dialog" class="dialog-card"><form method="dialog" id="savings-contribution-form">
       <div class="dialog-top"><div><p class="eyebrow">ДВИЖЕНИЕ ПО ЦЕЛИ</p><h2 id="savings-contribution-title">Отложить</h2></div><button class="close-button" aria-label="Закрыть">×</button></div>
       <input id="savings-contribution-id" type="hidden" /><input id="savings-contribution-kind" type="hidden" />
+      <label class="field-label" for="savings-contribution-goal">Цель</label><select id="savings-contribution-goal" required></select>
       <label class="field-label" for="savings-contribution-amount">Сумма</label><div class="amount-input"><span>₽</span><input id="savings-contribution-amount" type="number" min="1" step="1" required /></div>
       <div class="form-actions"><button type="button" class="secondary-button" data-close>Отмена</button><button type="submit" class="primary-button">Записать</button></div>
     </form></dialog>
