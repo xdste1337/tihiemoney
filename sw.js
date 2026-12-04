@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quiet-budget-shell-v12';
+const CACHE_NAME = 'quiet-budget-shell-v13';
 const APP_SHELL = ['./', './index.html', './styles.css', './storage.js', './appwrite-config.js', './cloud.js', './app.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
